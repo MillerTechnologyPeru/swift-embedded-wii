@@ -38,9 +38,14 @@ func main() -> CInt {
         VIDEO_WaitVSync()
     }
 
+    // Echo each keystroke immediately (stdout is otherwise buffered).
+    wii_unbuffer_io()
+
     print("\u{1b}[2;0HHello World!")
     if KEYBOARD_Init(keyPress) == 0 {
         print("keyboard initialised")
+    } else {
+        print("keyboard NOT initialised - is a USB keyboard attached?")
     }
 
     repeat {

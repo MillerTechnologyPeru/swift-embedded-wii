@@ -14,7 +14,8 @@ tools/build-ppc-stdlib.sh   Build the powerpc embedded stdlib without a full bui
 
 helloworld/                 Video + console "Hello World!"
 wiimote/                    Wii Remote IR input
-usbkeyboard/                USB keyboard stdin
+usbkeyboard/                USB keyboard stdin (wiikeyboard)
+gckeyboard/                 GameCube keyboard over the SI bus (Dolphin-emulated)
 triangle/                   GX 3D: a coloured triangle (matrices, float ABI)
 crypto/                     AES + SHA hardware engines
 
