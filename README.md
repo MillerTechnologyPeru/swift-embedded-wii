@@ -2,19 +2,25 @@
 
 Embedded Swift for the Nintendo Wii.
 
-A "Hello World" homebrew application written in [Embedded Swift][embedded] and
-linked against [libogc] with the [devkitPPC] toolchain. It is a direct port of
-the classic devkitPro C template: it brings up video, initialises a text
-console, prints `Hello World!`, and returns to the loader when **HOME** is
-pressed.
+Homebrew examples written in [Embedded Swift][embedded] and linked against
+[libogc] with the [devkitPPC] toolchain — ports of the classic devkitPro C
+examples. Each example is a self-contained top-level folder built into a `.dol`
+that runs on the Wii (or in Dolphin).
 
 ```
-Sources/main.swift          The Swift port (mirrors the C template)
-Support/BridgingHeader.h    C interop: libogc headers + shims for macros
-Support/shims.c             posix_memalign shim for the Embedded Swift allocator
-Makefile                    swiftc -> PowerPC .o -> link -> .dol
+common.mk                   Shared build rules (swiftc -> PowerPC .o -> link -> .dol)
+common/runtime.c            posix_memalign shim for the Embedded Swift allocator
 tools/build-ppc-stdlib.sh   Build the powerpc embedded stdlib without a full build
-patches/                    LLVM/clang patch: 32-bit PowerPC Swift calling convention
+
+helloworld/                 Video + console "Hello World!"
+wiimote/                    Wii Remote IR input
+usbkeyboard/                USB keyboard stdin
+triangle/                   GX 3D: a coloured triangle (matrices, float ABI)
+crypto/                     AES + SHA hardware engines
+
+<example>/Makefile          Two lines: TARGET + include ../common.mk
+<example>/Sources/main.swift The Swift port
+<example>/Support/          BridgingHeader.h (+ shims.c where needed)
 ```
 
 ## How it works
@@ -53,8 +59,8 @@ both built into a toolchain once:
 2. **PowerPC `swiftcc` support in clang/LLVM.** Stock clang initializes no
    `SwiftABIInfo` for 32-bit PowerPC, so IRGen aborts with
    `Assertion failed: SwiftInfo && "Swift ABI info has not been initialized"`.
-   The patch in [`patches/`](patches/) adds a `PPC32SwiftABIInfo` and accepts
-   `swiftcc`/`swifttailcc` in the 32-bit SVR4 call lowering.
+   A `PPC32SwiftABIInfo` that accepts `swiftcc`/`swifttailcc` in the 32-bit SVR4
+   call lowering is required in the clang/LLVM fork the compiler is built from.
 
 A toolchain built from a Swift checkout that includes both changes can target
 the Wii. On a disk-constrained machine, build to an external volume via
@@ -62,30 +68,34 @@ the Wii. On a disk-constrained machine, build to an external volume via
 
 ## Build
 
+Build any example by running `make` in its folder, pointing `SWIFTC` at the
+patched compiler (a build tree or an installed toolchain):
+
 ```sh
-# Point SWIFTC at the patched compiler (a build tree or an installed toolchain):
+cd helloworld
 make SWIFTC=/path/to/build/swift-macosx-arm64/bin/swiftc
 ```
 
 Useful overrides: `DEVKITPRO`, `DEVKITPPC`, `SWIFTC` (or `SWIFT_TOOLCHAIN` for an
 `.xctoolchain` layout).
 
-The build compiles `Sources/main.swift` to a PowerPC object, links it with
-libogc plus `Support/shims.c` (a `posix_memalign` shim, since the Embedded Swift
-allocator needs it and newlib lacks it), and packages `hello.dol` via `elf2dol`.
+Each example compiles `Sources/main.swift` to a PowerPC object, links it with
+libogc plus the shared `common/runtime.c` (a `posix_memalign` shim, since the
+Embedded Swift allocator needs it and newlib lacks it), and packages
+`<example>.dol` via `elf2dol`.
 
 ## Run
 
-* **Dolphin emulator:** open `hello.dol` (or `Dolphin -b -e hello.dol`).
+* **Dolphin emulator:** open `<example>.dol` (or `Dolphin -b -e <example>.dol`).
 * **Real hardware:** with the Homebrew Channel running and `wiiload` reachable,
   `make run WIILOAD=tcp:<wii-ip>`.
 
 ## Status
 
-**Working.** With a toolchain built from the two changes above, `make` produces
-a valid `hello.dol`: a big-endian PowerPC Wii executable (entry `0x80003f00`)
-that links Swift `main` against libogc. Boots in Dolphin and on hardware via the
-Homebrew Channel.
+**Working.** With a toolchain built from the two changes above, each example's
+`make` produces a valid `.dol`: a big-endian PowerPC Wii executable (entry
+`0x80003f00`) that links Swift `main` against libogc. Boots in Dolphin and on
+hardware via the Homebrew Channel.
 
 [embedded]: https://github.com/swiftlang/swift-evolution/blob/main/visions/embedded-swift.md
 [libogc]: https://github.com/devkitPro/libogc

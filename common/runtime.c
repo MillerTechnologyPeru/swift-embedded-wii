@@ -1,7 +1,7 @@
-// Runtime shims required to link Embedded Swift against devkitPPC's newlib.
+// Shared runtime shim linked into every Embedded Swift Wii example.
 //
 // The Embedded Swift allocator (swift_slowAlloc) calls posix_memalign, which
-// newlib does not provide. Implement it in terms of memalign, which newlib does.
+// devkitPPC's newlib does not provide. Implement it in terms of memalign.
 
 #include <errno.h>
 #include <malloc.h>
