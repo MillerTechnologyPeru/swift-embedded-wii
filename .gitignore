@@ -61,8 +61,11 @@ fastlane/Preview.html
 fastlane/screenshots/**/*.png
 fastlane/test_output
 
-# Build artifacts
-build/
-hello.elf
-hello.dol
-*.map
+# Per-example build artifacts (each example is a top-level folder)
+*/build/
+*/*.dol
+*/*.elf
+*/*.map
+
+# macOS
+.DS_Store
